@@ -39,6 +39,18 @@ class User extends Authenticatable
         return $this->role === UserRole::Customer;
     }
 
+    /** Where this user lands after signing in. */
+    public function dashboardUrl(): string
+    {
+        return $this->isAgent() ? route('agent.dashboard') : route('customer.dashboard');
+    }
+
+    /** True when this user is an agent who owns the agency with the given id. */
+    public function ownsAgency(?int $agencyId): bool
+    {
+        return $agencyId !== null && $this->isAgent() && $this->agency?->id === $agencyId;
+    }
+
     /** The agency this agent owns. */
     public function agency(): HasOne
     {
