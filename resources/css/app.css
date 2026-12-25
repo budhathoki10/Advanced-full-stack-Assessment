@@ -6,6 +6,36 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* System fonts: no webfont download, no layout shift. */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji';
+
+    /* TripDesk brand: deep teal. 600 is the action colour (white text on it passes WCAG AA). */
+    --color-brand-50: #eaf6f4;
+    --color-brand-100: #cfe9e4;
+    --color-brand-200: #a4d3cb;
+    --color-brand-300: #6fb8ad;
+    --color-brand-400: #3f9a8e;
+    --color-brand-500: #1d8277;
+    --color-brand-600: #087c73;
+    --color-brand-700: #066560;
+    --color-brand-800: #064f4b;
+    --color-brand-900: #07393a;
+    --color-brand-950: #04272a;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 3px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
 }
