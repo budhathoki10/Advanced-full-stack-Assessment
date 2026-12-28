@@ -1,6 +1,6 @@
 <x-layouts.guest title="Register your agency">
-    <h1 class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Register your agency</h1>
-    <p class="mt-2 text-sm text-slate-600">Set up your agent account and agency profile together. You can edit the agency details later.</p>
+    <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-[28px] sm:leading-[34px]">Register your agency</h1>
+    <p class="mt-2 text-sm text-ink-2">Set up your agent account and agency profile together. You can edit the agency details later.</p>
 
     <form method="POST" action="{{ route('register.agent') }}" class="mt-8" novalidate>
         @csrf
@@ -8,7 +8,7 @@
         <x-form.error-summary />
 
         <fieldset>
-            <legend class="text-xs font-semibold uppercase tracking-wider text-slate-500">Your account</legend>
+            <legend class="text-eyebrow font-semibold uppercase text-ink-3">Your account</legend>
             <div class="mt-4 space-y-5">
                 <x-form.field name="name" label="Full name" autocomplete="name" autofocus />
                 <x-form.field name="email" label="Login email" type="email" autocomplete="email" />
@@ -18,9 +18,9 @@
             </div>
         </fieldset>
 
-        <div class="mt-9 border-t border-slate-200 pt-8">
+        <div class="mt-9 border-t border-line pt-8">
             <fieldset>
-                <legend class="text-xs font-semibold uppercase tracking-wider text-slate-500">Your agency</legend>
+                <legend class="text-eyebrow font-semibold uppercase text-ink-3">Your agency</legend>
                 <div class="mt-4 space-y-5">
                     <x-form.field name="agency_name" label="Agency name" autocomplete="organization" />
                     <x-form.field name="agency_email" label="Agency contact email" type="email" hint="Shown to travellers on your packages." />
@@ -33,10 +33,10 @@
             </fieldset>
         </div>
 
-        <x-button class="mt-8" loading-text="Creating agency…">Create agent account</x-button>
+        <x-button block class="mt-8" loading-text="Creating agency…">Create agent account</x-button>
     </form>
 
-    <div class="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-600">
+    <div class="mt-8 border-t border-line pt-6 text-sm text-ink-2">
         <p>
             Already registered?
             <a href="{{ route('login') }}" class="font-medium text-brand-700 underline-offset-4 hover:underline">Log in</a>

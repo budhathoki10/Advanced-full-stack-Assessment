@@ -1,14 +1,38 @@
-<x-layouts.app title="My trips">
-    <p class="text-sm font-medium text-brand-700">Traveller account</p>
-    <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Welcome, {{ auth()->user()->name }}</h1>
+@use('App\Support\Money')
 
-    <section class="mt-10 rounded-xl border border-slate-200 bg-white p-6" aria-labelledby="trips-heading">
-        <h2 id="trips-heading" class="text-base font-semibold">Your bookings</h2>
+<x-layouts.customer title="My trips">
+    <x-page-header eyebrow="Traveller account" title="Welcome, {{ auth()->user()->name }}" description="Your booking requests and trips, soonest first.">
+        <x-slot:actions>
+            <x-button variant="secondary" icon="search" :href="route('home')">Browse packages</x-button>
+        </x-slot:actions>
+    </x-page-header>
 
-        @if ($bookingCount === 0)
-            <p class="mt-3 text-sm text-slate-600">You have no bookings yet. Once the package catalogue is available, trips you book will be listed here.</p>
+    <section class="mt-8" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading" class="text-base font-semibold">Upcoming <span class="tabular font-normal text-ink-3">({{ $upcoming->count() }})</span></h2>
+
+        @if ($upcoming->isEmpty())
+            <div class="mt-3 rounded-xl border border-dashed border-line-strong bg-surface">
+                <x-empty-state icon="compass" title="No upcoming trips" description="Find a package, pick a departure date and send a booking request. It will appear here while the agency confirms it.">
+                    <x-slot:action><x-button :href="route('home')">Explore packages</x-button></x-slot:action>
+                </x-empty-state>
+            </div>
         @else
-            <p class="mt-3 text-sm text-slate-600">You have {{ $bookingCount }} {{ str('booking')->plural($bookingCount) }}. Booking details will appear here soon.</p>
+            <ul class="mt-3 grid gap-3">
+                @foreach ($upcoming as $booking)
+                    <li><x-booking-row :booking="$booking" /></li>
+                @endforeach
+            </ul>
         @endif
     </section>
-</x-layouts.app>
+
+    @if ($past->isNotEmpty())
+        <section class="mt-10" aria-labelledby="past-heading">
+            <h2 id="past-heading" class="text-base font-semibold">Past trips <span class="tabular font-normal text-ink-3">({{ $past->count() }})</span></h2>
+            <ul class="mt-3 grid gap-3">
+                @foreach ($past as $booking)
+                    <li><x-booking-row :booking="$booking" /></li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+</x-layouts.customer>
