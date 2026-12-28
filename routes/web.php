@@ -6,11 +6,11 @@ use App\Http\Controllers\Auth\RegisterAgentController;
 use App\Http\Controllers\Auth\RegisterCustomerController;
 use App\Http\Controllers\Customer;
 use App\Http\Controllers\DashboardRedirectController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Public catalogue home (guests and signed-in users).
+Route::get('/', HomeController::class)->name('home');
 
 /*
 |--------------------------------------------------------------------------

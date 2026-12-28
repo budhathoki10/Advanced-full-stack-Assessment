@@ -1,16 +1,27 @@
+/* Self-hosted fonts: no third-party font CDN, and each subset loads only when a page uses it. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource/instrument-serif/latin-400.css';
+
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/View/**/*.php';
 
+/*
+ * TripDesk design tokens. These mirror the Figma file "TripDesk — Product Design" (Foundations page).
+ * Brand teal is the only accent; status colours are reserved for status.
+ */
 @theme {
-    /* System fonts: no webfont download, no layout shift. */
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    /* Display serif: hero headlines and package titles only. */
+    --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
 
-    /* TripDesk brand: deep teal. 600 is the action colour (white text on it passes WCAG AA). */
+    /* Brand: deep teal. 600 is the action colour (white text on it passes WCAG AA). */
     --color-brand-50: #eaf6f4;
     --color-brand-100: #cfe9e4;
     --color-brand-200: #a4d3cb;
@@ -22,12 +33,76 @@
     --color-brand-800: #064f4b;
     --color-brand-900: #07393a;
     --color-brand-950: #04272a;
+
+    /* Surfaces: warm paper neutrals instead of cool grey. */
+    --color-canvas: #f6f5f1;
+    --color-surface: #ffffff;
+    --color-sunken: #fbfaf7;
+    --color-subtle: #eeece6;
+    --color-line: #e2dfd6;
+    --color-line-strong: #ccc8bc;
+
+    /* Text. ink-3 is the lightest text allowed on white (≥ 4.5:1). */
+    --color-ink: #131a19;
+    --color-ink-2: #4f5753;
+    --color-ink-3: #6b716c;
+
+    /* Status. 600 = text/icon, 50 = soft background. */
+    --color-success-50: #e6f4ec;
+    --color-success-600: #1e7b4b;
+    --color-warning-50: #fbf0dc;
+    --color-warning-600: #9a5806;
+    --color-danger-50: #fbe9e7;
+    --color-danger-600: #b3261e;
+    --color-danger-700: #93201a;
+    /* Used once: counters for items waiting on the agent. */
+    --color-attention: #e9b949;
+
+    /* Type scale (size / line height) beyond Tailwind defaults. */
+    --text-display-lg: 3.5rem;
+    --text-display-lg--line-height: 1.07;
+    --text-display-lg--letter-spacing: -0.02em;
+    --text-display-md: 2.5rem;
+    --text-display-md--line-height: 1.1;
+    --text-display-md--letter-spacing: -0.02em;
+    --text-eyebrow: 0.6875rem;
+    --text-eyebrow--line-height: 1rem;
+    --text-eyebrow--letter-spacing: 0.08em;
+
+    /* Elevation: borders do most of the separation; shadows are for lifted things only. */
+    --shadow-xs: 0 1px 2px rgb(5 38 40 / 0.06);
+    --shadow-card: 0 12px 24px -6px rgb(5 38 40 / 0.08), 0 2px 4px rgb(5 38 40 / 0.04);
+    --shadow-pop: 0 18px 40px -12px rgb(5 38 40 / 0.22), 0 2px 6px rgb(5 38 40 / 0.06);
+
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        font-feature-settings: 'ss01', 'cv11';
+    }
+
     :focus-visible {
-        outline: 3px solid var(--color-brand-500);
+        outline: 2px solid var(--color-brand-600);
         outline-offset: 2px;
+    }
+
+    /* Numbers in tables, prices and counters line up. */
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    [aria-busy='true'] {
+        cursor: progress;
+    }
+
+    dialog::backdrop {
+        background: rgb(4 39 42 / 0.45);
+    }
+
+    html:has(dialog[open]:modal) {
+        overflow: hidden;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -36,6 +111,32 @@
         *::after {
             transition-duration: 0.01ms !important;
             animation-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
         }
+    }
+}
+
+@layer components {
+    /* Survey-map contour backdrop used on brand panels. Drawn as an inline SVG data URI (no request). */
+    .bg-contours {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none' stroke='%231d8277' stroke-opacity='.35'%3E%3Cpath d='M320 140c95 0 190 52 190 168s-92 196-198 196-182-74-182-178 95-186 190-186Z'/%3E%3Cpath d='M320 180c78 0 150 44 150 132s-72 156-156 156-142-60-142-142 70-146 148-146Z'/%3E%3Cpath d='M322 220c58 0 110 34 110 96s-52 116-114 116-104-46-104-106 50-106 108-106Z' stroke-opacity='.6'/%3E%3Cpath d='M324 262c38 0 70 22 70 58s-32 74-72 74-66-30-66-66 30-66 68-66Z'/%3E%3Cpath d='M326 300c18 0 32 10 32 26s-14 32-32 32-30-14-30-30 12-28 30-28Z'/%3E%3Cpath d='M320 100c118 0 230 64 230 208S436 544 308 544 92 452 92 324s110-224 228-224Z'/%3E%3Cpath d='M320 60c140 0 270 76 270 248S476 584 302 584 52 476 52 324 180 60 320 60Z' stroke-opacity='.6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 70% 45%;
+        background-size: 900px;
+    }
+}
+
+/* Drawer entrance (disabled by the reduced-motion rule above). */
+@keyframes drawer-in-left {
+    from {
+        transform: translateX(-24px);
+        opacity: 0;
+    }
+}
+
+@keyframes drawer-in-right {
+    from {
+        transform: translateX(24px);
+        opacity: 0;
     }
 }

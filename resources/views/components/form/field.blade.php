@@ -1,3 +1,5 @@
+{{-- Text-like input (text, email, password, tel, number, date, search) with label, hint and error. --}}
+@use('App\View\FormControl')
 @props([
     'name',
     'label',
@@ -5,45 +7,31 @@
     'hint' => null,
     'optional' => false,
     'value' => null,
+    'icon' => null,
 ])
 
 @php
-    $id = 'field-'.str_replace(['[', ']', '.'], '-', $name);
-    $error = $errors->first($name);
-    $describedBy = collect([$hint ? $id.'-hint' : null, $error ? $id.'-error' : null])->filter()->implode(' ');
+    $id = $attributes->get('id', FormControl::id($name));
+    $error = FormControl::error($errors, $name);
+    $describedBy = FormControl::describedBy($id, $hint, $error);
     // Never echo passwords back into the page.
     $shownValue = $type === 'password' ? null : old($name, $value);
 @endphp
 
-<div>
-    <label for="{{ $id }}" class="flex items-baseline justify-between text-sm font-medium text-slate-800">
-        <span>{{ $label }}</span>
-        @if ($optional)
-            <span class="text-xs font-normal text-slate-500">Optional</span>
+<x-form.group :id="$id" :label="$label" :hint="$hint" :error="$error" :optional="$optional">
+    <div class="relative">
+        @if ($icon)
+            <x-icon :name="$icon" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
         @endif
-    </label>
-
-    <input
-        id="{{ $id }}"
-        name="{{ $name }}"
-        type="{{ $type }}"
-        @if ($shownValue !== null) value="{{ $shownValue }}" @endif
-        @unless ($optional) required @endunless
-        @if ($error) aria-invalid="true" @endif
-        @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->class([
-            'mt-1.5 block min-h-11 w-full rounded-lg border bg-white px-3.5 py-2 text-base text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 sm:text-sm',
-            'focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30',
-            'border-slate-300 hover:border-slate-400' => ! $error,
-            'border-red-500 focus:border-red-600 focus:ring-red-600/25' => $error,
-        ]) }}
-    >
-
-    @if ($hint)
-        <p id="{{ $id }}-hint" class="mt-1.5 text-xs text-slate-600">{{ $hint }}</p>
-    @endif
-
-    @if ($error)
-        <p id="{{ $id }}-error" class="mt-1.5 text-sm text-red-700">{{ $error }}</p>
-    @endif
-</div>
+        <input
+            id="{{ $id }}"
+            name="{{ $name }}"
+            type="{{ $type }}"
+            @if ($shownValue !== null) value="{{ $shownValue }}" @endif
+            @unless ($optional) required @endunless
+            @if ($error) aria-invalid="true" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            {{ $attributes->except('id')->class([...FormControl::classes($error), 'min-h-11 py-2 sm:min-h-10', $icon ? 'pl-9 pr-3' : 'px-3']) }}
+        >
+    </div>
+</x-form.group>
