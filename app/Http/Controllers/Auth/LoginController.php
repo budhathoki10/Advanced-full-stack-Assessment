@@ -18,9 +18,10 @@ class LoginController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
+        // LoginRequest validates the form and checks the password.
         $request->authenticate();
 
-        // New session id after login prevents session fixation.
+        // Give the signed-in user a fresh session ID.
         $request->session()->regenerate();
 
         return redirect()->intended($request->user()->dashboardUrl());

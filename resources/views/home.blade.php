@@ -1,75 +1,60 @@
-<x-layouts.public title="Travel packages from local agencies" description="Compare trekking, safari and city packages from travel agencies, see the full price and request a booking.">
-    {{-- Hero: left-aligned copy and search; the contour plate on the right is the brand motif. --}}
-    <section class="border-b border-line bg-surface">
-        <div class="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14 lg:px-8 lg:py-20">
-            <div>
-                <p class="text-eyebrow font-semibold text-brand-700 uppercase">Packages from verified agencies</p>
-                <h1 class="mt-3 font-display text-[2.6rem] leading-[1.05] tracking-tight text-balance text-ink sm:text-display-lg">Plan the trip. We'll hold the seat.</h1>
-                <p class="mt-4 max-w-xl text-base leading-7 text-ink-2">Every package lists its day-by-day itinerary, optional extras and remaining seats per departure, so you see the full price before you request a booking.</p>
+<x-layouts.public title="Travel packages from local agencies" description="Compare travel packages by destination, duration, departure and price.">
+    <div class="mx-auto grid max-w-[1280px] lg:grid-cols-[300px_minmax(0,1fr)]">
+        <aside class="border-b border-line bg-surface px-5 py-9 sm:px-8 lg:min-h-[calc(100vh-4rem)] lg:border-r lg:border-b-0 lg:px-8 lg:py-12">
+            <p class="text-xs font-semibold uppercase tracking-[.12em] text-brand-700">TripDesk catalogue</p>
+            <h1 class="mt-4 font-display text-5xl leading-none text-ink">Trips.</h1>
+            <p class="mt-5 max-w-sm text-sm leading-6 text-ink-2">Compare dates, seats and starting prices from travel agencies.</p>
 
-                <form action="{{ route('home') }}" method="GET" role="search" class="mt-8 flex max-w-xl flex-col gap-2 rounded-xl border border-line-strong bg-surface p-2 shadow-xs sm:flex-row sm:items-center">
-                    <label for="catalogue-search" class="sr-only">Search packages by name, destination or country</label>
-                    <div class="relative flex-1">
-                        <x-icon name="map-pin" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
-                        <input id="catalogue-search" name="q" type="search" value="{{ $search }}" placeholder="Where to? Try “Everest” or “Japan”" autocomplete="off"
-                            class="block min-h-11 w-full rounded-lg border-0 bg-transparent pr-3 pl-9 text-base text-ink placeholder:text-ink-3 focus:ring-0 focus:outline-none sm:text-sm">
-                    </div>
-                    <x-button icon="search">Search</x-button>
-                </form>
-            </div>
+            <form action="{{ route('home') }}" method="GET" role="search" class="mt-8">
+                <label for="catalogue-search" class="block text-sm font-medium text-ink">Destination or trip</label>
+                <input id="catalogue-search" name="q" type="search" value="{{ $search }}" placeholder="Search packages" autocomplete="off" class="mt-2 min-h-11 w-full rounded-md border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-ink-3 focus:border-brand-600 focus:outline-none">
+                <div class="mt-3"><x-button icon="search" block>Search trips</x-button></div>
+            </form>
 
-            @php $art = App\View\ContourArt::make('Sagarmatha', 600, 480, 1); @endphp
-            <div class="relative hidden aspect-[5/4] overflow-hidden rounded-2xl lg:block" style="background: {{ $art['background'] }}" aria-hidden="true">
-                <svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 size-full">
-                    @foreach ($art['paths'] as $path)
-                        <path d="{{ $path['d'] }}" fill="none" stroke="{{ $art['line'] }}" stroke-opacity="{{ $path['index'] ? 0.95 : 0.45 }}" stroke-width="{{ $path['index'] ? 1.6 : 1 }}" />
-                    @endforeach
-                </svg>
-                <div class="absolute inset-x-6 bottom-6 flex items-end justify-between font-mono text-[11px] text-brand-200">
-                    <span>27.9881° N · 86.9250° E</span>
-                    <span>▲ 5,364 m</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 lg:px-8" aria-labelledby="packages-heading">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <h2 id="packages-heading" class="text-xl font-semibold tracking-tight">
-                    @if ($search !== '')
-                        Results for “{{ $search }}”
-                    @else
-                        Available packages
-                    @endif
-                </h2>
-                <p class="mt-1 text-sm text-ink-3">{{ $packages->total() }} {{ Str::plural('package', $packages->total()) }}, newest first</p>
-            </div>
             @if ($search !== '')
-                <x-button variant="ghost" size="sm" icon="x" :href="route('home')">Clear search</x-button>
+                <a href="{{ route('home') }}" class="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Clear search</a>
             @endif
-        </div>
 
-        @if ($packages->isEmpty())
-            <div class="mt-6 rounded-xl border border-dashed border-line-strong bg-surface">
-                @if ($search !== '')
-                    <x-empty-state icon="search" title="No packages match “{{ $search }}”" description="Check the spelling, or search by country instead of a specific place.">
-                        <x-slot:action><x-button variant="secondary" :href="route('home')">Show all packages</x-button></x-slot:action>
-                    </x-empty-state>
-                @else
-                    <x-empty-state icon="compass" title="No packages published yet" description="Agencies are still setting up their trips. Check back soon, or list your own agency.">
-                        <x-slot:action><x-button variant="secondary" :href="route('register.agent')">Register your agency</x-button></x-slot:action>
-                    </x-empty-state>
-                @endif
+            <div class="mt-10 hidden border-t border-line pt-5 text-xs leading-5 text-ink-3 lg:block">
+                <p>Prices are starting rates per person. Availability is based on the next departure with open seats.</p>
             </div>
-        @else
-            <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($packages as $package)
-                    <x-package-card :package="$package" />
-                @endforeach
+        </aside>
+
+        <section class="min-w-0 px-5 py-9 sm:px-8 lg:px-10 lg:py-12" aria-labelledby="packages-heading">
+            <div class="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-5">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-[.12em] text-ink-3">Explore</p>
+                    <h2 id="packages-heading" class="mt-1 text-2xl font-semibold tracking-tight text-ink">{{ $search !== '' ? 'Search results' : 'Available trips' }}</h2>
+                    @if ($search !== '')
+                        <p class="mt-1 text-sm text-ink-2">For “{{ $search }}”</p>
+                    @endif
+                </div>
+                <p class="text-sm tabular text-ink-2">{{ $packages->total() }} {{ Str::plural('package', $packages->total()) }}</p>
             </div>
 
-            <div class="mt-8">{{ $packages->links() }}</div>
-        @endif
-    </section>
+            @if ($packages->isEmpty())
+                <div class="border-b border-line py-12">
+                    @if ($search !== '')
+                        <h3 class="text-lg font-semibold">No matching trips</h3>
+                        <p class="mt-2 text-sm text-ink-2">Try a different destination or a shorter search term.</p>
+                        <a href="{{ route('home') }}" class="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Show all trips</a>
+                    @else
+                        <h3 class="text-lg font-semibold">No trips published yet</h3>
+                        <p class="mt-2 text-sm text-ink-2">Travel agencies are setting up their packages.</p>
+                        <a href="{{ route('register.agent') }}" class="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-brand-700 underline-offset-4 hover:underline">Register your agency</a>
+                    @endif
+                </div>
+            @else
+                <div class="hidden grid-cols-[minmax(0,1fr)_170px_115px] gap-5 border-b border-line py-3 text-xs font-medium uppercase tracking-wide text-ink-3 md:grid">
+                    <span>Trip and agency</span><span>Next departure</span><span class="text-right">From / person</span>
+                </div>
+                <div class="divide-y divide-line border-b border-line">
+                    @foreach ($packages as $package)
+                        <x-package-card :package="$package" />
+                    @endforeach
+                </div>
+                <div class="mt-8">{{ $packages->links() }}</div>
+            @endif
+        </section>
+    </div>
 </x-layouts.public>

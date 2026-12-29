@@ -21,6 +21,7 @@ class LoginRequest extends FormRequest
     /** @return array<string, array<int, string>> */
     public function rules(): array
     {
+        // Laravel checks these fields before LoginController::store runs.
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -30,24 +31,26 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Make email matching ignore capital letters and extra spaces.
         if (is_string($this->input('email'))) {
             $this->merge(['email' => Str::lower(trim($this->input('email')))]);
         }
     }
 
-    /**
-     * Attempt to sign the user in, throttled per email + IP.
-     *
-     * @throws ValidationException
-     */
+    /** @throws ValidationException */
     public function authenticate(): void
     {
+        // Stop repeated password guesses before checking the credentials.
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $emailAndPassword = $this->only('email', 'password');
+        $remember = $this->boolean('remember');
+
+        // Laravel checks the email and password and signs in the user.
+        if (! Auth::attempt($emailAndPassword, $remember)) {
             RateLimiter::hit($this->throttleKey());
 
-            // One message for unknown email and wrong password, so accounts cannot be enumerated.
+            // Show the same error for an unknown email and a wrong password.
             throw ValidationException::withMessages(['email' => trans('auth.failed')]);
         }
 

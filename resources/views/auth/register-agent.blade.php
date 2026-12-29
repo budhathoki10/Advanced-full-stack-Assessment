@@ -12,7 +12,7 @@
             <div class="mt-4 space-y-5">
                 <x-form.field name="name" label="Full name" autocomplete="name" autofocus />
                 <x-form.field name="email" label="Login email" type="email" autocomplete="email" />
-                <x-form.field name="phone" label="Phone" type="tel" autocomplete="tel" optional />
+                <x-form.field name="phone" label="Phone" type="tel" autocomplete="tel" optional hint="10 digits, without spaces or country code." />
                 <x-form.field name="password" label="Password" type="password" autocomplete="new-password" hint="At least 8 characters, with upper and lower case letters and a number." />
                 <x-form.field name="password_confirmation" label="Confirm password" type="password" autocomplete="new-password" />
             </div>
@@ -24,7 +24,7 @@
                 <div class="mt-4 space-y-5">
                     <x-form.field name="agency_name" label="Agency name" autocomplete="organization" />
                     <x-form.field name="agency_email" label="Agency contact email" type="email" hint="Shown to travellers on your packages." />
-                    <x-form.field name="agency_phone" label="Agency phone" type="tel" optional />
+                    <x-form.field name="agency_phone" label="Agency phone" type="tel" optional hint="10 digits, without spaces or country code." />
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-form.field name="agency_city" label="City" optional />
                         <x-form.field name="agency_country" label="Country" optional />

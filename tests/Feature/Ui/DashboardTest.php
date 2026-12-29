@@ -46,8 +46,8 @@ class DashboardTest extends TestCase
         $html = $this->actingAs($agency->owner)->get(route('agent.dashboard'))->assertOk()->getContent();
 
         $this->assertStringContainsString('aria-current="page"', $html);
-        // Only routes that exist are linked: no dead menu items for features not built yet.
-        $this->assertStringNotContainsString('agent/bookings', $html);
+        // The new booking route appears in the agent navigation.
+        $this->assertStringContainsString('agent/bookings', $html);
     }
 
     public function test_agent_dashboard_empty_states(): void
