@@ -19,15 +19,11 @@ class RegisterCustomerController extends Controller
 
     public function store(RegisterCustomerRequest $request): RedirectResponse
     {
-        // Take only the form fields that passed validation.
-        $userDetails = $request->safe()->only(['name', 'email', 'phone', 'password']);
-        $user = new User($userDetails);
-
-        // The form cannot choose a role. This page always creates a customer.
+        $user = new User($request->safe()->only(['name', 'email', 'phone', 'password']));
+        // `role` is not mass assignable, so a request can never choose its own role.
         $user->role = UserRole::Customer;
         $user->save();
 
-        // Sign in the new customer and give them a fresh session ID.
         Auth::login($user);
         $request->session()->regenerate();
 

@@ -22,7 +22,7 @@ class CatalogueTest extends TestCase
     public function test_home_renders_for_guests_with_sign_in_links(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Available trips')
+            ->assertSee('Plan the trip.')
             ->assertSee(route('login'))
             ->assertSee(route('register'));
     }
@@ -51,15 +51,15 @@ class CatalogueTest extends TestCase
     {
         $this->package(['title' => 'Everest Base Camp']);
 
-        $this->get('/?q=%25')->assertOk()->assertDontSee('Everest Base Camp')->assertSee('No matching trips');
+        $this->get('/?q=%25')->assertOk()->assertDontSee('Everest Base Camp')->assertSee('No packages match');
     }
 
     public function test_empty_states_explain_what_to_do_next(): void
     {
-        $this->get('/')->assertOk()->assertSee('No trips published yet');
+        $this->get('/')->assertOk()->assertSee('No packages published yet');
 
         $this->package();
-        $this->get('/?q=atlantis')->assertOk()->assertSee('For “atlantis”', false)->assertSee('Show all trips');
+        $this->get('/?q=atlantis')->assertOk()->assertSee('No packages match “atlantis”', false)->assertSee('Show all packages');
     }
 
     public function test_card_shows_next_departure_with_seats_left(): void
@@ -67,7 +67,7 @@ class CatalogueTest extends TestCase
         $package = $this->package(['title' => 'Lake Weekend']);
         Departure::factory()->for($package)->create(['departs_on' => today()->addDays(10), 'capacity' => 10, 'seats_taken' => 7]);
 
-        $this->get('/')->assertOk()->assertSee('3 seats left')->assertSee(today()->addDays(10)->format('j M Y'));
+        $this->get('/')->assertOk()->assertSee('3 seats left')->assertSee('Next: '.today()->addDays(10)->format('j M'));
     }
 
     public function test_long_results_are_paginated(): void

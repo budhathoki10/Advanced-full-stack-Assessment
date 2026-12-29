@@ -20,12 +20,10 @@ class RegisterAgentController extends Controller
 
     public function store(RegisterAgentRequest $request): RedirectResponse
     {
-        // RegisterAgentRequest checks the account and agency fields first.
         $data = $request->validated();
 
-        // Save both records together. If either save fails, neither is kept.
+        // The account and its agency are created together or not at all.
         $user = DB::transaction(function () use ($data) {
-            // Create the login account in the users table.
             $user = new User([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -35,7 +33,6 @@ class RegisterAgentController extends Controller
             $user->role = UserRole::Agent;
             $user->save();
 
-            // Create the agency and connect it to this user automatically.
             $user->agency()->create([
                 'name' => $data['agency_name'],
                 'email' => $data['agency_email'],
@@ -47,7 +44,6 @@ class RegisterAgentController extends Controller
             return $user;
         });
 
-        // Sign in the new agent and give them a fresh session ID.
         Auth::login($user);
         $request->session()->regenerate();
 
