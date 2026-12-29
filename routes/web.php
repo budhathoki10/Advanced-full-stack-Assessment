@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/destinations', [Agent\DestinationController::class, 'store'])->name('destinations.store');
         Route::get('/destinations/{destination}/edit', [Agent\DestinationController::class, 'edit'])->name('destinations.edit');
         Route::put('/destinations/{destination}', [Agent\DestinationController::class, 'update'])->name('destinations.update');
+        Route::delete('/destinations/{destination}', [Agent\DestinationController::class, 'destroy'])->name('destinations.destroy');
     });
 
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
