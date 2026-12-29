@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', Agent\DashboardController::class)->name('dashboard');
         Route::get('/agency/edit', [Agent\AgencyController::class, 'edit'])->name('agency.edit');
         Route::put('/agency', [Agent\AgencyController::class, 'update'])->name('agency.update');
+        Route::get('/destinations', [Agent\DestinationController::class, 'index'])->name('destinations.index');
         Route::get('/destinations/create', [Agent\DestinationController::class, 'create'])->name('destinations.create');
         Route::post('/destinations', [Agent\DestinationController::class, 'store'])->name('destinations.store');
     });

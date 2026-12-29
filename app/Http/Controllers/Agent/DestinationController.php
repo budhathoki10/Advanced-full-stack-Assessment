@@ -12,6 +12,27 @@ use Illuminate\View\View;
 
 class DestinationController extends Controller
 {
+    public function index(Request $request): View
+    {
+        Gate::authorize('viewAny', Destination::class);
+
+        // signed in user agent's agency is fetched from the request to ensure that only destinations associated with that agency are displayed.
+        $agency = $request->user()->agency;
+        abort_if($agency === null, 403, 'No agency is linked to this account.');
+
+        // Only this agency's destinations are ever queried.
+        $destinations = $agency->destinations()
+            ->withCount('packages') // count of packages associated with each destination
+            ->orderBy('name') // sort by alphabetical order of destination names
+            ->orderBy('id') // secondary sort by id to ensure consistent ordering when names are identical
+            ->paginate(10); // paginate results to show 10 destinations per page
+
+            // return the destintion array
+        return view('agent.destinations.index', [
+            'destinations' => $destinations,
+        ]);
+    }
+
     public function create(): View
     {
         Gate::authorize('create', Destination::class);
@@ -44,7 +65,7 @@ class DestinationController extends Controller
         // Creating through the relationship sets travel_agency_id from the signed-in agent.
         $agency->destinations()->create($data);
 
-        return redirect()->route('agent.destinations.create')
+        return redirect()->route('agent.destinations.index')
             ->with('success', 'Destination created.');
     }
 }

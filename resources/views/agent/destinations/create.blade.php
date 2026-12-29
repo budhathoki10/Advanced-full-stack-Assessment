@@ -17,7 +17,7 @@
 
             <div class="flex flex-wrap gap-3 pt-2">
                 <x-button>Create destination</x-button>
-                <x-button variant="secondary" :href="route('agent.dashboard')">Cancel</x-button>
+                <x-button variant="secondary" :href="route('agent.destinations.index')">Cancel</x-button>
             </div>
         </form>
     </div>
