@@ -21,7 +21,7 @@ class RegisterCustomerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s.]{6,}$/'],
+            'phone' => ['nullable', 'digits:10'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }
@@ -30,7 +30,7 @@ class RegisterCustomerRequest extends FormRequest
     {
         return [
             'email.unique' => 'An account with this email already exists. Try logging in instead.',
-            'phone.regex' => 'Enter a valid phone number, for example +977 9812345678.',
+            'phone.digits' => 'Enter exactly 10 digits, without spaces or symbols.',
         ];
     }
 

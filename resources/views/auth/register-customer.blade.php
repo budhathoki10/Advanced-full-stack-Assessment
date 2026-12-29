@@ -10,7 +10,7 @@
         <div class="space-y-5">
             <x-form.field name="name" label="Full name" autocomplete="name" autofocus />
             <x-form.field name="email" label="Email" type="email" autocomplete="email" />
-            <x-form.field name="phone" label="Phone" type="tel" autocomplete="tel" optional hint="Agencies use this to contact you about your booking." />
+            <x-form.field name="phone" label="Phone" type="tel" autocomplete="tel" optional hint="10 digits, without spaces or country code. Agencies use this to contact you about your booking." />
             <x-form.field name="password" label="Password" type="password" autocomplete="new-password" hint="At least 8 characters, with upper and lower case letters and a number." />
             <x-form.field name="password_confirmation" label="Confirm password" type="password" autocomplete="new-password" />
         </div>

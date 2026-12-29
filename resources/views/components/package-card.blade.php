@@ -1,53 +1,35 @@
-{{--
-    Catalogue card. Expects the package loaded with destination, agency, reviews_avg_rating,
-    reviews_count and upcoming departures (see HomeController).
---}}
 @use('App\Support\Money')
 @props(['package'])
 
 @php
-    $next = $package->departures->first(fn ($d) => $d->seats_available > 0);
+    $next = $package->departures->first(fn ($departure) => $departure->seats_available > 0);
     $seats = $next?->seats_available;
 @endphp
 
-<article {{ $attributes->class(['flex flex-col overflow-hidden rounded-xl border border-line bg-surface']) }}>
-    <x-package-cover :package="$package" class="aspect-[16/9]" />
-
-    <div class="flex flex-1 flex-col px-4.5 pt-4 pb-4.5">
-        <div class="flex items-center justify-between gap-3">
-            <p class="truncate text-eyebrow font-semibold text-ink-3 uppercase">{{ collect([$package->destination?->country, $package->destination?->name])->filter()->implode(' · ') }}</p>
+<article {{ $attributes->class(['grid gap-4 py-5 md:grid-cols-[minmax(0,1fr)_170px_115px] md:gap-5 md:py-6']) }}>
+    <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">{{ collect([$package->destination?->country, $package->destination?->name])->filter()->implode(' / ') }}</p>
+        <h3 class="mt-1.5 text-lg font-semibold leading-snug tracking-tight text-ink"><a href="{{ route('packages.show', $package) }}" class="underline-offset-4 hover:text-brand-700 hover:underline">{{ $package->title }}</a></h3>
+        <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-2">
+            <span>{{ $package->duration_days }} {{ Str::plural('day', $package->duration_days) }}</span>
+            <span aria-hidden="true" class="text-line-strong">/</span>
+            <span>{{ $package->agency?->name }}</span>
             @if ($package->reviews_count)
-                <p class="flex shrink-0 items-center gap-1 text-xs font-medium text-ink">
-                    <x-icon name="star" class="size-3.5 fill-attention text-[#d9a532]" />
-                    {{ number_format((float) $package->reviews_avg_rating, 1) }}
-                    <span class="text-ink-3">({{ $package->reviews_count }})<span class="sr-only"> reviews</span></span>
-                </p>
-            @else
-                <p class="shrink-0 text-xs text-ink-3">New</p>
+                <span aria-hidden="true" class="text-line-strong">/</span>
+                <span>{{ number_format((float) $package->reviews_avg_rating, 1) }} / 5 ({{ $package->reviews_count }})</span>
             @endif
-        </div>
-
-        <h3 class="mt-1.5 text-base leading-6 font-semibold tracking-tight text-ink">{{ $package->title }}</h3>
-
-        <p class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-2">
-            <span class="inline-flex items-center gap-1.5"><x-icon name="clock" class="size-3.5 text-ink-3" />{{ $package->duration_days }} {{ Str::plural('day', $package->duration_days) }}</span>
-            <span class="inline-flex min-w-0 items-center gap-1.5"><x-icon name="building" class="size-3.5 text-ink-3" /><span class="truncate">{{ $package->agency?->name }}</span></span>
         </p>
-
-        <div class="mt-auto pt-4"><div class="flex items-end justify-between gap-3 border-t border-line pt-3.5">
-            <p class="leading-tight">
-                <span class="block text-[13px] text-ink-3">From</span>
-                <span class="tabular text-base font-semibold text-ink">{{ Money::format($package->base_price) }}</span>
-                <span class="text-[13px] text-ink-3">/ person</span>
-            </p>
-            <p class="text-right text-[13px] leading-tight">
-                @if ($next)
-                    <span class="block text-ink-2">Next: {{ $next->departs_on->format('j M') }}</span>
-                    <span @class(['font-medium', 'text-warning-600' => $seats <= 6, 'text-ink-3' => $seats > 6])>{{ $seats }} {{ Str::plural('seat', $seats) }} left</span>
-                @else
-                    <span class="text-ink-3">No upcoming dates</span>
-                @endif
-            </p>
-        </div></div>
+    </div>
+    <div class="text-sm text-ink-2">
+        @if ($next)
+            <p class="font-medium text-ink">{{ $next->departs_on->format('j M Y') }}</p>
+            <p class="mt-1">{{ $seats }} {{ Str::plural('seat', $seats) }} left</p>
+        @else
+            <p>No upcoming dates</p>
+        @endif
+    </div>
+    <div class="md:text-right">
+        <p class="tabular text-lg font-semibold text-ink">{{ Money::format($package->base_price) }}</p>
+        <p class="text-xs text-ink-3">per person</p>
     </div>
 </article>
