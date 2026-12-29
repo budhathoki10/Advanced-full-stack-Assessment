@@ -70,6 +70,7 @@
     </div>
 
     <x-panel title="Agency profile" class="mt-6">
+        <x-slot:actions><x-button variant="secondary" size="sm" :href="route('agent.agency.edit')">Edit profile</x-button></x-slot:actions>
         <dl class="grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <dt class="text-ink-3">Contact email</dt>
