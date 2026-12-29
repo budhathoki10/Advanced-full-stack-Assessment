@@ -24,6 +24,7 @@
                         <x-table.th>Coordinates</x-table.th>
                         <x-table.th align="right">Packages</x-table.th>
                         <x-table.th>Added</x-table.th>
+                        <x-table.th align="right"><span class="sr-only">Actions</span></x-table.th>
                     </tr>
                 </thead>
                 <tbody>
@@ -40,6 +41,11 @@
                             <x-table.td class="whitespace-nowrap font-mono text-[13px]">{{ number_format((float) $destination->latitude, 4) }}, {{ number_format((float) $destination->longitude, 4) }}</x-table.td>
                             <x-table.td align="right" class="whitespace-nowrap">{{ $destination->packages_count }}</x-table.td>
                             <x-table.td class="whitespace-nowrap">{{ $destination->created_at->format('j M Y') }}</x-table.td>
+                            <x-table.td align="right" class="whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1">
+                                    <x-button variant="ghost" size="sm" :href="route('agent.destinations.edit', $destination)">Edit<span class="sr-only"> {{ $destination->name }}</span></x-button>
+                                </div>
+                            </x-table.td>
                         </tr>
                     @endforeach
                 </tbody>
