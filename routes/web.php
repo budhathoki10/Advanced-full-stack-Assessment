@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:agent')->prefix('agent')->name('agent.')->group(function () {
         Route::get('/dashboard', Agent\DashboardController::class)->name('dashboard');
+        Route::get('/agency/edit', [Agent\AgencyController::class, 'edit'])->name('agency.edit');
+        Route::put('/agency', [Agent\AgencyController::class, 'update'])->name('agency.update');
     });
 
     Route::middleware('role:customer')->prefix('customer')->name('customer.')->group(function () {
