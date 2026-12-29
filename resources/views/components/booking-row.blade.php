@@ -27,15 +27,5 @@
         <p class="mt-0.5 flex items-center gap-2 text-[13px] text-ink-3 sm:justify-end">
             Payment <x-status-badge :status="$booking->payment_status" />
         </p>
-        @if (in_array($booking->status, [\App\Enums\BookingStatus::Pending, \App\Enums\BookingStatus::Confirmed], true))
-            <details class="mt-3 text-sm sm:text-right">
-                <summary class="cursor-pointer font-medium text-danger-700">Cancel booking</summary>
-                <p class="mt-2 text-xs text-ink-2">Cancel {{ $booking->reference }}? Confirmed seats will be released.</p>
-                <form method="POST" action="{{ route('customer.bookings.cancel', $booking) }}" class="mt-2">
-                    @csrf
-                    <x-button variant="destructive" size="sm">Yes, cancel booking</x-button>
-                </form>
-            </details>
-        @endif
     </div>
 </article>

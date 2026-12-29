@@ -29,7 +29,6 @@ class User extends Authenticatable
         ];
     }
 
-    // returns true if this user is an agent, false if they are a customer.
     public function isAgent(): bool
     {
         return $this->role === UserRole::Agent;
@@ -41,14 +40,12 @@ class User extends Authenticatable
     }
 
     /** Where this user lands after signing in. */
-    // if the user is agent go to agent dashboard else go to customer dashboard
     public function dashboardUrl(): string
     {
         return $this->isAgent() ? route('agent.dashboard') : route('customer.dashboard');
     }
 
     /** True when this user is an agent who owns the agency with the given id. */
-    //This method checks whether the current user is an agent who owns a specific agency
     public function ownsAgency(?int $agencyId): bool
     {
         return $agencyId !== null && $this->isAgent() && $this->agency?->id === $agencyId;
@@ -61,7 +58,6 @@ class User extends Authenticatable
     }
 
     /** Bookings made by this customer. */
-    // user to booking relationship
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'customer_id');

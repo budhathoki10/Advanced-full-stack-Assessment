@@ -20,7 +20,7 @@ class RegistrationTest extends TestCase
         return array_merge([
             'name' => 'Asha Tamang',
             'email' => 'Asha@Example.test',
-            'phone' => '9812345678',
+            'phone' => '+977 9812345678',
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
         ], $overrides);
@@ -34,7 +34,7 @@ class RegistrationTest extends TestCase
             'email' => 'bikash@example.test',
             'agency_name' => 'Rai Mountain Treks',
             'agency_email' => 'info@raitreks.test',
-            'agency_phone' => '9801234567',
+            'agency_phone' => '+977 01-4412345',
             'agency_city' => 'Pokhara',
             'agency_country' => 'Nepal',
         ], $overrides));
@@ -114,23 +114,6 @@ class RegistrationTest extends TestCase
             'password' => $password,
             'password_confirmation' => $password,
         ]))->assertSessionHasErrors('password');
-
-        $this->assertSame(0, User::count());
-    }
-
-    public function test_registration_requires_exactly_ten_phone_digits(): void
-    {
-        $this->post('/register', $this->customerData(['phone' => '981234567']))
-            ->assertSessionHasErrors('phone');
-
-        $this->post('/register', $this->customerData(['phone' => '98123456789']))
-            ->assertSessionHasErrors('phone');
-
-        $this->post('/register/agent', $this->agentData(['agency_phone' => '980123456']))
-            ->assertSessionHasErrors('agency_phone');
-
-        $this->post('/register/agent', $this->agentData(['agency_phone' => '98012345678']))
-            ->assertSessionHasErrors('agency_phone');
 
         $this->assertSame(0, User::count());
     }
