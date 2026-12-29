@@ -46,13 +46,49 @@ class DestinationController extends Controller
         Gate::authorize('create', Destination::class);
         // getting the agency from signed in user 
         $agency = $request->user()->agency;
+        // The rules live in validated() so create and edit check the same things.
+        $data = $this->validated($request, $agency->id);
+
+        // Creating through the relationship sets travel_agency_id from the signed-in agent.
+        $agency->destinations()->create($data);
+
+        return redirect()->route('agent.destinations.index')
+            ->with('success', 'Destination created.');
+    }
+
+    public function edit(Destination $destination): View
+    {
+        Gate::authorize('update', $destination);
+// `compact('destination')` creates an array **containing the `$destination` object**:
+        return view('agent.destinations.edit', compact('destination'));
+    }
+
+    public function update(Request $request, Destination $destination): RedirectResponse
+    {
+        Gate::authorize('update', $destination);
+
+        $data = $this->validated($request, $destination->travel_agency_id, $destination);
+
+        $destination->update($data);
+
+        return redirect()->route('agent.destinations.index')
+            ->with('success', 'Destination updated.');
+    }
+
+    /**
+     * Validate the destination form. A name only has to be unique within the same agency and country,
+     * and when editing, the destination's own row is ignored so saving it unchanged is not a duplicate.
+     */
+    private function validated(Request $request, int $agencyId, ?Destination $destination = null): array
+    {
         $country = $request->input('country');
 
-        $data = $request->validate([
+        return $request->validate([
             'name' => [
                 'required', 'string', 'max:255',
-                Rule::unique('destinations')->where('travel_agency_id', $agency->id)
-                    ->where('country', is_string($country) ? $country : ''),
+                Rule::unique('destinations')->where('travel_agency_id', $agencyId)
+                    ->where('country', is_string($country) ? $country : '')
+                    ->ignore($destination?->id),
             ],
             'country' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -61,11 +97,5 @@ class DestinationController extends Controller
         ], [
             'name.unique' => 'This destination already exists for your agency and country.',
         ]);
-
-        // Creating through the relationship sets travel_agency_id from the signed-in agent.
-        $agency->destinations()->create($data);
-
-        return redirect()->route('agent.destinations.index')
-            ->with('success', 'Destination created.');
     }
 }
