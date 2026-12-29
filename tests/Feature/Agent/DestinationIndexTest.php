@@ -81,4 +81,20 @@ class DestinationIndexTest extends TestCase
     {
         $this->get(route('agent.destinations.index'))->assertRedirect(route('login'));
     }
+
+    public function test_delete_is_offered_only_for_destinations_without_packages(): void
+    {
+        $agency = TravelAgency::factory()->create();
+        $unused = Destination::factory()->for($agency, 'agency')->create(['name' => 'Unused place']);
+        $used = Destination::factory()->for($agency, 'agency')->create(['name' => 'Busy place']);
+        Package::factory()->create(['destination_id' => $used->id]);
+
+        $this->actingAs($agency->owner)
+            ->get(route('agent.destinations.index'))
+            ->assertOk()
+            ->assertSee('id="delete-destination-'.$unused->id.'"', false)
+            ->assertDontSee('id="delete-destination-'.$used->id.'"', false)
+            ->assertSee('Delete Unused place?')
+            ->assertDontSee('Delete Busy place?');
+    }
 }

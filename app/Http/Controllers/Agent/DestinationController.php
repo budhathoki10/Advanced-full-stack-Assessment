@@ -7,6 +7,7 @@ use App\Models\Destination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -60,6 +61,9 @@ class DestinationController extends Controller
     {
         Gate::authorize('update', $destination);
 // `compact('destination')` creates an array **containing the `$destination` object**:
+        // The count decides whether the delete button is available on the edit page.
+        $destination->loadCount('packages');
+
         return view('agent.destinations.edit', compact('destination'));
     }
 
@@ -73,6 +77,24 @@ class DestinationController extends Controller
 
         return redirect()->route('agent.destinations.index')
             ->with('success', 'Destination updated.');
+    }
+
+    public function destroy(Destination $destination): RedirectResponse
+    {
+        Gate::authorize('delete', $destination);
+
+        // The database refuses to delete a destination that packages still use, so check first and explain.
+        $packages = $destination->packages()->count();
+
+        if ($packages > 0) {
+            return redirect()->route('agent.destinations.edit', $destination)
+                ->with('error', "{$destination->name} is used by {$packages} ".Str::plural('package', $packages).'. Remove or change those packages before deleting it.');
+        }
+
+        $destination->delete();
+
+        return redirect()->route('agent.destinations.index')
+            ->with('success', 'Destination deleted.');
     }
 
     /**
