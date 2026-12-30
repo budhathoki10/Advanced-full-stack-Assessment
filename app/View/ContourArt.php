@@ -4,7 +4,7 @@ namespace App\View;
 
 /**
  * Fallback package cover: a survey-map style plate of contour lines, used until an agency uploads a
- * photo (packages.image_path is null). The shape is seeded from the destination, so the same place
+ * photo (destinations.image_path is null). The shape is seeded from the destination, so the same place
  * always gets the same plate. Every 5th line is drawn heavier, like an index contour on a real map.
  */
 final class ContourArt

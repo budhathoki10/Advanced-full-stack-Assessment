@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Departure;
-use App\Models\Package;
+use App\Models\Destination;
 use App\Models\TravelAgency;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -21,13 +21,13 @@ class DemoDataTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(2, TravelAgency::count());
-        $this->assertSame(5, Package::count());
+        $this->assertSame(5, Destination::count());
 
         $agent = User::where('email', 'agent@tripdesk.test')->firstOrFail();
         $this->assertTrue($agent->isAgent());
         $this->assertSame('Himalayan Trails', $agent->agency->name);
 
-        $booking = Booking::with('departure.package.agency', 'activities', 'review')
+        $booking = Booking::with('departure.destination.agency', 'activities', 'review')
             ->where('status', BookingStatus::Completed)->firstOrFail();
         $this->assertNotEmpty($booking->reference);
         $this->assertNotNull($booking->review);
@@ -36,10 +36,12 @@ class DemoDataTest extends TestCase
             (string) $booking->total_price
         );
 
-        // Every package belongs to the same agency as its destination.
-        Package::with('destination')->get()->each(
-            fn ($p) => $this->assertSame($p->travel_agency_id, $p->destination->travel_agency_id)
-        );
+        // Each destination now stores both location and trip details.
+        Destination::with('agency')->get()->each(function ($destination) {
+            $this->assertNotNull($destination->agency);
+            $this->assertGreaterThan(0, $destination->base_price);
+            $this->assertGreaterThan(0, $destination->duration_days);
+        });
 
         // Seats taken never exceed capacity; available seats accessor works.
         Departure::all()->each(function ($d) {
@@ -48,7 +50,7 @@ class DemoDataTest extends TestCase
         });
 
         $this->assertGreaterThan(0, Booking::forAgency($agent->agency)->count());
-        $this->assertSame('everest-base-camp-trek', Package::first()->slug);
+        $this->assertSame('everest-base-camp-trek', Destination::first()->slug);
     }
 
     public function test_booking_status_transitions(): void

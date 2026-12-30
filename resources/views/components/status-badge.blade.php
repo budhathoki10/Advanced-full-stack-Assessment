@@ -1,5 +1,5 @@
 {{--
-    Status pill for BookingStatus, PackageStatus and PaymentStatus (enum or its string value).
+    Status pill for BookingStatus, DestinationStatus and PaymentStatus (enum or its string value).
     The label is always written out, so colour is never the only signal.
 --}}
 @props(['status'])

@@ -43,14 +43,14 @@
                         Available packages
                     @endif
                 </h2>
-                <p class="mt-1 text-sm text-ink-3">{{ $packages->total() }} {{ Str::plural('package', $packages->total()) }}, newest first</p>
+                <p class="mt-1 text-sm text-ink-3">{{ $destinations->total() }} {{ Str::plural('package', $destinations->total()) }}, newest first</p>
             </div>
             @if ($search !== '')
                 <x-button variant="ghost" size="sm" icon="x" :href="route('home')">Clear search</x-button>
             @endif
         </div>
 
-        @if ($packages->isEmpty())
+        @if ($destinations->isEmpty())
             <div class="mt-6 rounded-xl border border-dashed border-line-strong bg-surface">
                 @if ($search !== '')
                     <x-empty-state icon="search" title="No packages match “{{ $search }}”" description="Check the spelling, or search by country instead of a specific place.">
@@ -64,12 +64,12 @@
             </div>
         @else
             <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($packages as $package)
-                    <x-package-card :package="$package" />
+                @foreach ($destinations as $destination)
+                    <x-destination-card :destination="$destination" />
                 @endforeach
             </div>
 
-            <div class="mt-8">{{ $packages->links() }}</div>
+            <div class="mt-8">{{ $destinations->links() }}</div>
         @endif
     </section>
 </x-layouts.public>

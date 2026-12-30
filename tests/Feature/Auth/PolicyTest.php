@@ -7,7 +7,6 @@ use App\Models\Booking;
 use App\Models\Departure;
 use App\Models\Destination;
 use App\Models\Itinerary;
-use App\Models\Package;
 use App\Models\Review;
 use App\Models\TravelAgency;
 use App\Models\User;
@@ -27,9 +26,9 @@ class PolicyTest extends TestCase
 
     private TravelAgency $theirs;
 
-    private Package $myPackage;
+    private Destination $myDestination;
 
-    private Package $theirPackage;
+    private Destination $theirDestination;
 
     protected function setUp(): void
     {
@@ -37,15 +36,13 @@ class PolicyTest extends TestCase
 
         $this->mine = TravelAgency::factory()->create();
         $this->theirs = TravelAgency::factory()->create();
-        $this->myPackage = $this->packageFor($this->mine);
-        $this->theirPackage = $this->packageFor($this->theirs);
+        $this->myDestination = $this->destinationFor($this->mine);
+        $this->theirDestination = $this->destinationFor($this->theirs);
     }
 
-    private function packageFor(TravelAgency $agency, array $state = []): Package
+    private function destinationFor(TravelAgency $agency, array $state = []): Destination
     {
-        $destination = Destination::factory()->create(['travel_agency_id' => $agency->id]);
-
-        return Package::factory()->create(['destination_id' => $destination->id] + $state);
+        return Destination::factory()->published()->create(['travel_agency_id' => $agency->id] + $state);
     }
 
     public function test_agency_can_only_be_edited_by_its_owner(): void
@@ -68,20 +65,17 @@ class PolicyTest extends TestCase
         $this->assertFalse(Gate::forUser(User::factory()->customer()->create())->allows('create', TravelAgency::class));
     }
 
-    public function test_agents_manage_only_their_own_destinations_and_packages(): void
+    public function test_agents_manage_only_their_own_destinations(): void
     {
         $agent = $this->mine->owner;
 
         // Published packages are public to view, so only management abilities are denied across agencies.
         foreach (['update', 'delete'] as $ability) {
-            $this->assertTrue(Gate::forUser($agent)->allows($ability, $this->myPackage), "own package: $ability");
-            $this->assertFalse(Gate::forUser($agent)->allows($ability, $this->theirPackage), "other agency package: $ability");
+            $this->assertTrue(Gate::forUser($agent)->allows($ability, $this->myDestination), "own package: $ability");
+            $this->assertFalse(Gate::forUser($agent)->allows($ability, $this->theirDestination), "other agency package: $ability");
         }
 
-        foreach (['view', 'update', 'delete'] as $ability) {
-            $this->assertTrue(Gate::forUser($agent)->allows($ability, $this->myPackage->destination), "own destination: $ability");
-            $this->assertFalse(Gate::forUser($agent)->allows($ability, $this->theirPackage->destination), "other agency destination: $ability");
-        }
+
     }
 
     public function test_customers_cannot_manage_catalogue_records(): void
@@ -89,16 +83,15 @@ class PolicyTest extends TestCase
         $customer = User::factory()->customer()->create();
 
         foreach (['update', 'delete'] as $ability) {
-            $this->assertFalse(Gate::forUser($customer)->allows($ability, $this->myPackage));
-            $this->assertFalse(Gate::forUser($customer)->allows($ability, $this->myPackage->destination));
+            $this->assertFalse(Gate::forUser($customer)->allows($ability, $this->myDestination));
         }
-        $this->assertFalse(Gate::forUser($customer)->allows('create', Package::class));
-        $this->assertFalse(Gate::forUser($customer)->allows('viewAny', Package::class));
+        $this->assertFalse(Gate::forUser($customer)->allows('create', Destination::class));
+        $this->assertFalse(Gate::forUser($customer)->allows('viewAny', Destination::class));
     }
 
     public function test_draft_packages_are_hidden_from_everyone_but_the_owner(): void
     {
-        $draft = $this->packageFor($this->mine, ['status' => 'draft']);
+        $draft = $this->destinationFor($this->mine, ['status' => 'draft']);
 
         $this->assertTrue(Gate::forUser($this->mine->owner)->allows('view', $draft));
         $this->assertFalse(Gate::forUser($this->theirs->owner)->allows('view', $draft));
@@ -106,20 +99,20 @@ class PolicyTest extends TestCase
         $this->assertFalse(Gate::forUser(null)->allows('view', $draft));
 
         // Published packages are public.
-        $this->assertTrue(Gate::forUser(null)->allows('view', $this->myPackage));
+        $this->assertTrue(Gate::forUser(null)->allows('view', $this->myDestination));
     }
 
-    public function test_package_children_follow_the_package_owner(): void
+    public function test_destination_children_follow_the_destination_owner(): void
     {
         $mine = [
-            Itinerary::factory()->for($this->myPackage)->create(),
-            Activity::factory()->for($this->myPackage)->create(),
-            Departure::factory()->for($this->myPackage)->create(),
+            Itinerary::factory()->for($this->myDestination)->create(),
+            Activity::factory()->for($this->myDestination)->create(),
+            Departure::factory()->for($this->myDestination)->create(),
         ];
         $theirs = [
-            Itinerary::factory()->for($this->theirPackage)->create(),
-            Activity::factory()->for($this->theirPackage)->create(),
-            Departure::factory()->for($this->theirPackage)->create(),
+            Itinerary::factory()->for($this->theirDestination)->create(),
+            Activity::factory()->for($this->theirDestination)->create(),
+            Departure::factory()->for($this->theirDestination)->create(),
         ];
 
         $agent = $this->mine->owner;
@@ -136,16 +129,16 @@ class PolicyTest extends TestCase
         }
     }
 
-    public function test_children_can_only_be_added_to_a_package_the_agent_owns(): void
+    public function test_children_can_only_be_added_to_a_destination_the_agent_owns(): void
     {
         $agent = $this->mine->owner;
 
         foreach ([Itinerary::class, Activity::class, Departure::class] as $model) {
-            $this->assertTrue(Gate::forUser($agent)->allows('create', [$model, $this->myPackage]), "$model on own package");
-            $this->assertFalse(Gate::forUser($agent)->allows('create', [$model, $this->theirPackage]), "$model on other package");
+            $this->assertTrue(Gate::forUser($agent)->allows('create', [$model, $this->myDestination]), "$model on own package");
+            $this->assertFalse(Gate::forUser($agent)->allows('create', [$model, $this->theirDestination]), "$model on other package");
             $this->assertFalse(Gate::forUser($agent)->allows('create', $model), "$model without a package");
             $this->assertFalse(
-                Gate::forUser(User::factory()->customer()->create())->allows('create', [$model, $this->myPackage]),
+                Gate::forUser(User::factory()->customer()->create())->allows('create', [$model, $this->myDestination]),
                 "$model by a customer"
             );
         }
@@ -153,7 +146,7 @@ class PolicyTest extends TestCase
 
     public function test_bookings_are_visible_to_their_customer_and_the_selling_agent_only(): void
     {
-        $departure = Departure::factory()->for($this->myPackage)->create();
+        $departure = Departure::factory()->for($this->myDestination)->create();
         $booking = Booking::factory()->for($departure)->create();
         $owner = $booking->customer;
 
@@ -167,7 +160,7 @@ class PolicyTest extends TestCase
 
     public function test_only_the_selling_agent_manages_a_booking(): void
     {
-        $booking = Booking::factory()->for(Departure::factory()->for($this->myPackage))->create();
+        $booking = Booking::factory()->for(Departure::factory()->for($this->myDestination))->create();
 
         $this->assertTrue(Gate::forUser($this->mine->owner)->allows('manage', $booking));
         $this->assertFalse(Gate::forUser($this->theirs->owner)->allows('manage', $booking));
@@ -199,7 +192,7 @@ class PolicyTest extends TestCase
         $this->assertFalse(Gate::forUser(User::factory()->customer()->create())->allows('review', $completed), 'not their booking');
         $this->assertFalse(Gate::forUser($pending->customer)->allows('review', $pending), 'trip not completed');
 
-        Review::factory()->create(['booking_id' => $completed->id, 'package_id' => $completed->departure->package_id, 'customer_id' => $completed->customer_id]);
+        Review::factory()->create(['booking_id' => $completed->id, 'destination_id' => $completed->departure->destination_id, 'customer_id' => $completed->customer_id]);
         $this->assertFalse(Gate::forUser($completed->customer)->allows('review', $completed->fresh()), 'already reviewed');
     }
 

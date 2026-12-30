@@ -13,16 +13,25 @@ return new class extends Migration
             $table->foreignId('travel_agency_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('country', 100);
+            $table->string('title');
+            $table->string('slug')->unique();
+            $table->string('summary', 500)->nullable();
             $table->text('description')->nullable();
             // Coordinates used for Haversine distance sorting and weather lookups.
             $table->decimal('latitude', 10, 7);
             $table->decimal('longitude', 10, 7);
             $table->string('image_path')->nullable();
+            $table->decimal('base_price', 10, 2);
+            $table->unsignedSmallInteger('duration_days');
+            $table->string('status', 20)->default('draft');
             $table->timestamps();
 
             $table->unique(['travel_agency_id', 'name', 'country']);
             $table->index('country');
             $table->index(['latitude', 'longitude']);
+            $table->index(['travel_agency_id', 'status']);
+            $table->index('base_price');
+            $table->index('duration_days');
         });
     }
 

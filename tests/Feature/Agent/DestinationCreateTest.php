@@ -34,7 +34,7 @@ class DestinationCreateTest extends TestCase
             ->assertSee('Latitude')
             ->assertSee('Longitude');
 
-        $this->post(route('agent.destinations.store'), $this->details() + [
+        $this->post(route('agent.destinations.store'), $this->details() + ['title' => 'Pokhara Tour', 'base_price' => '15000', 'duration_days' => 3] + [
             'travel_agency_id' => $otherAgency->id,
         ])->assertRedirect(route('agent.destinations.index'));
 
@@ -51,7 +51,7 @@ class DestinationCreateTest extends TestCase
         Destination::factory()->create($this->details() + ['travel_agency_id' => $agency->id]);
 
         $this->actingAs($agency->owner)
-            ->post(route('agent.destinations.store'), $this->details())
+            ->post(route('agent.destinations.store'), $this->details() + ['title' => 'Pokhara Tour', 'base_price' => '15000', 'duration_days' => 3])
             ->assertSessionHasErrors('name');
 
         $this->assertSame(1, Destination::count());
@@ -88,7 +88,7 @@ class DestinationCreateTest extends TestCase
     {
         foreach ([User::factory()->customer()->create(), User::factory()->agent()->create()] as $user) {
             $this->actingAs($user)->get(route('agent.destinations.create'))->assertForbidden();
-            $this->post(route('agent.destinations.store'), $this->details())->assertForbidden();
+            $this->post(route('agent.destinations.store'), $this->details() + ['title' => 'Pokhara Tour', 'base_price' => '15000', 'duration_days' => 3])->assertForbidden();
         }
 
         $this->assertDatabaseCount('destinations', 0);

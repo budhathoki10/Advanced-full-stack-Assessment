@@ -4,15 +4,15 @@
 
 @php
     $departure = $booking->departure;
-    $package = $departure->package;
+    $destination = $departure->destination;
 @endphp
 
 <article class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-3 sm:flex-row sm:items-center sm:pr-5">
-    <x-package-cover :package="$package" coordinates-class="sm:hidden" class="aspect-[16/9] shrink-0 rounded-lg sm:aspect-auto sm:h-20 sm:w-32" />
+    <x-destination-cover :destination="$destination" coordinates-class="sm:hidden" class="aspect-[16/9] shrink-0 rounded-lg sm:aspect-auto sm:h-20 sm:w-32" />
 
     <div class="min-w-0 flex-1 px-1 sm:px-0">
         <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-[15px] font-semibold text-ink">{{ $package->title }}</h3>
+            <h3 class="text-[15px] font-semibold text-ink">{{ $destination->title }}</h3>
             <x-status-badge :status="$booking->status" />
         </div>
         <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">

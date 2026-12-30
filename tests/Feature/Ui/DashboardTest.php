@@ -5,7 +5,6 @@ namespace Tests\Feature\Ui;
 use App\Models\Booking;
 use App\Models\Departure;
 use App\Models\Destination;
-use App\Models\Package;
 use App\Models\TravelAgency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,9 +16,9 @@ class DashboardTest extends TestCase
 
     private function departureFor(TravelAgency $agency, string $title): Departure
     {
-        $package = Package::factory()->create([
+        $package = Destination::factory()->create([
             'title' => $title,
-            'destination_id' => Destination::factory()->create(['travel_agency_id' => $agency->id])->id,
+            'travel_agency_id' => $agency->id,
         ]);
 
         return Departure::factory()->for($package)->create();

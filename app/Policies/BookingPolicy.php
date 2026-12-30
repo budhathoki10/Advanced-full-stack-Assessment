@@ -56,6 +56,6 @@ class BookingPolicy
 
     private function isHandledBy(User $user, Booking $booking): bool
     {
-        return $user->ownsAgency($booking->departure?->package?->travel_agency_id);
+        return $user->ownsAgency($booking->departure?->destination?->travel_agency_id);
     }
 }

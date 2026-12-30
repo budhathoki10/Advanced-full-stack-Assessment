@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Base for records that belong to one agency (destinations, packages, itineraries, activities, departures).
+ * Base for records that belong to one agency (destinations, itineraries, activities, departures).
  *
  * Only the agent who owns that agency may manage the record. Subclasses say how to find the owning agency.
  * Any ability a subclass or this class does not define is denied by the Gate.

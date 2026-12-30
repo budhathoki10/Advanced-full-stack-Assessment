@@ -24,9 +24,9 @@ class Review extends Model
         return $this->belongsTo(Booking::class);
     }
 
-    public function package(): BelongsTo
+    public function destination(): BelongsTo
     {
-        return $this->belongsTo(Package::class);
+        return $this->belongsTo(Destination::class);
     }
 
     public function customer(): BelongsTo

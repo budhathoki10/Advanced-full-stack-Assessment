@@ -27,21 +27,21 @@ class DashboardController extends Controller
             'pending' => (clone $bookings)->where('status', BookingStatus::Pending)->count(),
             'confirmed' => (clone $bookings)->where('status', BookingStatus::Confirmed)->count(),
             'collected' => (float) (clone $bookings)->sum('amount_paid'),
-            'published' => $agency->packages()->published()->count(),
-            'packages' => $agency->packages()->count(),
+            'published' => $agency->destinations()->published()->count(),
+            'destinations' => $agency->destinations()->count(),
         ];
 
         $pendingBookings = (clone $bookings)
             ->where('status', BookingStatus::Pending)
-            ->with(['customer:id,name,email', 'departure:id,package_id,departs_on,returns_on', 'departure.package:id,title'])
+            ->with(['customer:id,name,email', 'departure:id,destination_id,departs_on,returns_on', 'departure.destination:id,title'])
             ->oldest()
             ->limit(5)
             ->get();
 
         $upcomingDepartures = Departure::query()
-            ->whereHas('package', fn ($q) => $q->where('travel_agency_id', $agency->id))
+            ->whereHas('destination', fn ($q) => $q->where('travel_agency_id', $agency->id))
             ->upcoming()
-            ->with('package:id,title')
+            ->with('destination:id,title')
             ->orderBy('departs_on')
             ->limit(5)
             ->get();

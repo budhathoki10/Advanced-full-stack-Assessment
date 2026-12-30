@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum PackageStatus: string
+enum DestinationStatus: string
 {
     case Draft = 'draft';
     case Published = 'published';

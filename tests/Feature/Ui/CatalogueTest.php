@@ -4,7 +4,6 @@ namespace Tests\Feature\Ui;
 
 use App\Models\Departure;
 use App\Models\Destination;
-use App\Models\Package;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,11 +11,9 @@ class CatalogueTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function package(array $state = [], array $destination = []): Package
+    private function package(array $state = [], array $destination = []): Destination
     {
-        return Package::factory()->create([
-            'destination_id' => Destination::factory()->create($destination)->id,
-        ] + $state);
+        return Destination::factory()->published()->create($state + $destination);
     }
 
     public function test_home_renders_for_guests_with_sign_in_links(): void

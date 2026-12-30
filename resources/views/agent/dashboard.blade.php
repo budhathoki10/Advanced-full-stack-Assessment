@@ -8,7 +8,7 @@
         <x-stat label="Pending requests" icon="inbox" :value="$stats['pending']" caption="Waiting for you to confirm or reject" />
         <x-stat label="Confirmed bookings" icon="check-circle" :value="$stats['confirmed']" caption="Upcoming, seats held" />
         <x-stat label="Payments recorded" icon="wallet" :value="Money::format($stats['collected'])" caption="All time, offline payments" />
-        <x-stat label="Published packages" icon="package" :value="$stats['published'].' / '.$stats['packages']" caption="Visible in the catalogue" />
+        <x-stat label="Published destinations" icon="package" :value="$stats['published'].' / '.$stats['destinations']" caption="Visible in the catalogue" />
     </section>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -35,7 +35,7 @@
                                     <span class="block whitespace-nowrap font-medium text-ink">{{ $booking->customer->name }}</span>
                                     <span class="text-xs text-ink-3">{{ $booking->travellers }} {{ Str::plural('traveller', $booking->travellers) }}</span>
                                 </x-table.td>
-                                <x-table.td class="max-w-56 truncate">{{ $booking->departure->package->title }}</x-table.td>
+                                <x-table.td class="max-w-56 truncate">{{ $booking->departure->destination->title }}</x-table.td>
                                 <x-table.td class="whitespace-nowrap">{{ $booking->departure->departs_on->format('j M Y') }}</x-table.td>
                                 <x-table.td align="right" class="whitespace-nowrap font-medium text-ink">{{ Money::format($booking->total_price) }}</x-table.td>
                                 <x-table.td><x-status-badge :status="$booking->status" /></x-table.td>
@@ -55,7 +55,7 @@
                         @php $pct = $departure->capacity ? round($departure->seats_taken / $departure->capacity * 100) : 0; @endphp
                         <li class="px-5 py-3.5">
                             <div class="flex items-baseline justify-between gap-3">
-                                <p class="truncate text-sm font-medium text-ink">{{ $departure->package->title }}</p>
+                                <p class="truncate text-sm font-medium text-ink">{{ $departure->destination->title }}</p>
                                 <p class="tabular shrink-0 font-mono text-xs text-ink-2">{{ $departure->seats_taken }}/{{ $departure->capacity }}</p>
                             </div>
                             <p class="mt-0.5 text-xs text-ink-3">{{ $departure->departs_on->format('D j M') }} – {{ $departure->returns_on->format('j M Y') }}</p>

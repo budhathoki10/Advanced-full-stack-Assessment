@@ -2,4 +2,4 @@
 
 namespace App\Policies;
 
-class ItineraryPolicy extends PackageChildPolicy {}
+class ItineraryPolicy extends DestinationChildPolicy {}
