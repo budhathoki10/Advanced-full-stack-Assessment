@@ -80,3 +80,42 @@ document.addEventListener('click', (event) => {
         dismiss.closest('[data-flash]')?.remove();
     }
 });
+
+/* Destination cover preview. Server validation remains authoritative. */
+document.querySelectorAll('[data-image-upload]').forEach((container) => {
+    const input = container.querySelector('[data-image-input]');
+    const preview = container.querySelector('[data-image-preview]');
+    const image = container.querySelector('[data-image-preview-image]');
+    const status = container.querySelector('[data-image-preview-status]');
+    const currentUrl = container.dataset.imageCurrentUrl;
+    let objectUrl = null;
+
+    input.addEventListener('change', () => {
+        if (objectUrl) {
+            URL.revokeObjectURL(objectUrl);
+            objectUrl = null;
+        }
+
+        input.setCustomValidity('');
+        preview.hidden = !currentUrl;
+        if (currentUrl) image.src = currentUrl;
+        else image.removeAttribute('src');
+        status.textContent = currentUrl ? 'Current cover image.' : '';
+
+        const file = input.files[0];
+        if (!file) return;
+
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if ((file.type && !allowedTypes.includes(file.type)) || file.size > 2 * 1024 * 1024) {
+            const message = 'Choose a JPEG, PNG or WebP image up to 2 MB.';
+            input.setCustomValidity(message);
+            status.textContent = message;
+            return;
+        }
+
+        objectUrl = URL.createObjectURL(file);
+        image.src = objectUrl;
+        preview.hidden = false;
+        status.textContent = 'Selected image preview. Save the destination to upload it.';
+    });
+});

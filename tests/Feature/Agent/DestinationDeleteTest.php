@@ -34,16 +34,16 @@ class DestinationDeleteTest extends TestCase
 
         $this->actingAs($agency->owner)
             ->delete(route('agent.destinations.destroy', $destination))
-            ->assertRedirect(route('agent.destinations.edit', $destination))
+            ->assertRedirect(route('agent.destinations.index'))
             ->assertSessionHas('error');
 
         $this->assertModelExists($destination);
 
-        $this->get(route('agent.destinations.edit', $destination))
-            ->assertSee('Destinations with bookings cannot be deleted.');
+        $this->get(route('agent.destinations.index'))
+            ->assertSee('This destination has bookings and cannot be deleted.');
     }
 
-    public function test_edit_page_offers_combined_delete_confirmation(): void
+    public function test_edit_page_does_not_offer_delete_confirmation(): void
     {
         $agency = TravelAgency::factory()->create();
         $unused = Destination::factory()->for($agency, 'agency')->create();
@@ -52,13 +52,13 @@ class DestinationDeleteTest extends TestCase
         $this->actingAs($agency->owner)
             ->get(route('agent.destinations.edit', $unused))
             ->assertOk()
-            ->assertSee('id="delete-destination"', false)
-            ->assertSee(route('agent.destinations.destroy', $unused), false);
+            ->assertDontSee('id="delete-destination"', false)
+            ->assertDontSee('Delete destination');
 
         $this->get(route('agent.destinations.edit', $used))
             ->assertOk()
-            ->assertSee('id="delete-destination"', false)
-            ->assertSee('Destinations with bookings cannot be deleted.');
+            ->assertDontSee('id="delete-destination"', false)
+            ->assertDontSee('Delete destination');
     }
 
     public function test_agent_cannot_delete_another_agencys_destination(): void
