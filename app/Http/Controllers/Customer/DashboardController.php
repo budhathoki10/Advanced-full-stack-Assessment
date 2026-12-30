@@ -12,7 +12,7 @@ class DashboardController extends Controller
     {
         // Only this customer's own bookings, ordered by departure date.
         $bookings = $request->user()->bookings()
-            ->with(['departure:id,package_id,departs_on,returns_on', 'departure.package:id,title,destination_id,image_path', 'departure.package.destination:id,name,country,latitude,longitude'])
+            ->with(['departure:id,destination_id,departs_on,returns_on', 'departure.destination:id,title,image_path,name,country,latitude,longitude'])
             ->join('departures', 'departures.id', '=', 'bookings.departure_id')
             ->orderBy('departures.departs_on')
             ->select('bookings.*')

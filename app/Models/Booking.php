@@ -48,7 +48,7 @@ class Booking extends Model
     {
         $id = $agency instanceof TravelAgency ? $agency->id : $agency;
 
-        return $query->whereHas('departure.package', fn (Builder $q) => $q->where('travel_agency_id', $id));
+        return $query->whereHas('departure.destination', fn (Builder $q) => $q->where('travel_agency_id', $id));
     }
 
     public function customer(): BelongsTo

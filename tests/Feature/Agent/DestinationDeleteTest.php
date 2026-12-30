@@ -3,7 +3,6 @@
 namespace Tests\Feature\Agent;
 
 use App\Models\Destination;
-use App\Models\Package;
 use App\Models\TravelAgency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -26,11 +25,12 @@ class DestinationDeleteTest extends TestCase
         $this->assertModelMissing($destination);
     }
 
-    public function test_destination_used_by_packages_is_not_deleted_and_the_agent_is_told_why(): void
+    public function test_destination_with_bookings_is_not_deleted(): void
     {
         $agency = TravelAgency::factory()->create();
         $destination = Destination::factory()->for($agency, 'agency')->create(['name' => 'Pokhara']);
-        Package::factory()->count(2)->create(['destination_id' => $destination->id]);
+        $departure = \App\Models\Departure::factory()->create(['destination_id' => $destination->id]);
+        \App\Models\Booking::factory()->create(['departure_id' => $departure->id]);
 
         $this->actingAs($agency->owner)
             ->delete(route('agent.destinations.destroy', $destination))
@@ -40,15 +40,14 @@ class DestinationDeleteTest extends TestCase
         $this->assertModelExists($destination);
 
         $this->get(route('agent.destinations.edit', $destination))
-            ->assertSee('used by 2 packages');
+            ->assertSee('Destinations with bookings cannot be deleted.');
     }
 
-    public function test_edit_page_offers_delete_only_when_no_package_uses_the_destination(): void
+    public function test_edit_page_offers_combined_delete_confirmation(): void
     {
         $agency = TravelAgency::factory()->create();
         $unused = Destination::factory()->for($agency, 'agency')->create();
         $used = Destination::factory()->for($agency, 'agency')->create();
-        Package::factory()->create(['destination_id' => $used->id]);
 
         $this->actingAs($agency->owner)
             ->get(route('agent.destinations.edit', $unused))
@@ -58,8 +57,8 @@ class DestinationDeleteTest extends TestCase
 
         $this->get(route('agent.destinations.edit', $used))
             ->assertOk()
-            ->assertDontSee('id="delete-destination"', false)
-            ->assertSee("so it can't be deleted", false);
+            ->assertSee('id="delete-destination"', false)
+            ->assertSee('Destinations with bookings cannot be deleted.');
     }
 
     public function test_agent_cannot_delete_another_agencys_destination(): void

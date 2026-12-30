@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('departures', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('package_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('destination_id')->constrained()->cascadeOnDelete();
             $table->date('departs_on');
             $table->date('returns_on');
             $table->unsignedSmallInteger('capacity');
@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('seats_taken')->default(0);
             $table->timestamps();
 
-            $table->unique(['package_id', 'departs_on']);
+            $table->unique(['destination_id', 'departs_on']);
             $table->index('departs_on');
         });
     }

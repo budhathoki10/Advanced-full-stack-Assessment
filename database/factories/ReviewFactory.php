@@ -13,7 +13,7 @@ class ReviewFactory extends Factory
     {
         return [
             'booking_id' => Booking::factory()->completed(),
-            'package_id' => fn (array $a) => Booking::find($a['booking_id'])->departure->package_id,
+            'destination_id' => fn (array $a) => Booking::find($a['booking_id'])->departure->destination_id,
             'customer_id' => fn (array $a) => Booking::find($a['booking_id'])->customer_id,
             'rating' => fake()->numberBetween(3, 5),
             'title' => fake()->sentence(4),

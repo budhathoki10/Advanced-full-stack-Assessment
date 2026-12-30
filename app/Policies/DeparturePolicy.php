@@ -2,4 +2,4 @@
 
 namespace App\Policies;
 
-class DeparturePolicy extends PackageChildPolicy {}
+class DeparturePolicy extends DestinationChildPolicy {}

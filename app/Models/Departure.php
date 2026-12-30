@@ -36,9 +36,9 @@ class Departure extends Model
         return $query->whereDate('departs_on', '>=', today());
     }
 
-    public function package(): BelongsTo
+    public function destination(): BelongsTo
     {
-        return $this->belongsTo(Package::class);
+        return $this->belongsTo(Destination::class);
     }
 
     public function bookings(): HasMany

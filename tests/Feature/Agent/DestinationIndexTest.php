@@ -3,7 +3,6 @@
 namespace Tests\Feature\Agent;
 
 use App\Models\Destination;
-use App\Models\Package;
 use App\Models\TravelAgency;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,12 +47,11 @@ class DestinationIndexTest extends TestCase
             ->assertSeeInOrder(['Alpha', 'Zulu']);
     }
 
-    public function test_package_count_and_pagination(): void
+    public function test_trip_details_and_pagination(): void
     {
         $agency = TravelAgency::factory()->create();
         $destinations = Destination::factory()->count(11)->for($agency, 'agency')->create();
         $withPackages = Destination::factory()->for($agency, 'agency')->create(['name' => '0 First']);
-        Package::factory()->count(3)->create(['destination_id' => $withPackages->id]);
 
         $this->actingAs($agency->owner);
 
@@ -62,7 +60,8 @@ class DestinationIndexTest extends TestCase
         $this->assertSame(12, $first->total());
 
         $row = $first->firstWhere('id', $withPackages->id);
-        $this->assertSame(3, $row->packages_count);
+        $this->assertSame($withPackages->title, $row->title);
+        $this->assertSame($withPackages->base_price, $row->base_price);
 
         $this->get(route('agent.destinations.index', ['page' => 2]))->assertOk();
         $this->assertCount(2, $this->get(route('agent.destinations.index', ['page' => 2]))->viewData('destinations'));
@@ -82,19 +81,18 @@ class DestinationIndexTest extends TestCase
         $this->get(route('agent.destinations.index'))->assertRedirect(route('login'));
     }
 
-    public function test_delete_is_offered_only_for_destinations_without_packages(): void
+    public function test_each_destination_has_a_delete_confirmation(): void
     {
         $agency = TravelAgency::factory()->create();
         $unused = Destination::factory()->for($agency, 'agency')->create(['name' => 'Unused place']);
         $used = Destination::factory()->for($agency, 'agency')->create(['name' => 'Busy place']);
-        Package::factory()->create(['destination_id' => $used->id]);
 
         $this->actingAs($agency->owner)
             ->get(route('agent.destinations.index'))
             ->assertOk()
             ->assertSee('id="delete-destination-'.$unused->id.'"', false)
-            ->assertDontSee('id="delete-destination-'.$used->id.'"', false)
+            ->assertSee('id="delete-destination-'.$used->id.'"', false)
             ->assertSee('Delete Unused place?')
-            ->assertDontSee('Delete Busy place?');
+            ->assertSee('Delete Busy place?');
     }
 }

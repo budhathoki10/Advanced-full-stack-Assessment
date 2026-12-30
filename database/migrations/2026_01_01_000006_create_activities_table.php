@@ -10,14 +10,14 @@ return new class extends Migration
     {
         Schema::create('activities', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('package_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('destination_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2)->default(0); // per traveller
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index(['package_id', 'is_active']);
+            $table->index(['destination_id', 'is_active']);
         });
     }
 

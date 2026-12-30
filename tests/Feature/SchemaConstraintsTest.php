@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\Departure;
 use App\Models\Itinerary;
-use App\Models\Package;
+use App\Models\Destination;
 use App\Models\Review;
 use App\Models\TravelAgency;
 use App\Models\User;
@@ -35,20 +35,20 @@ class SchemaConstraintsTest extends TestCase
 
     public function test_deleting_an_agency_cascades_to_its_catalogue(): void
     {
-        $package = Package::factory()->create();
+        $package = Destination::factory()->create();
         Itinerary::factory()->for($package)->create();
         Departure::factory()->for($package)->create();
 
         $package->agency->delete();
 
-        $this->assertSame(0, Package::count());
+        $this->assertSame(0, Destination::count());
         $this->assertSame(0, Itinerary::count());
         $this->assertSame(0, Departure::count());
     }
 
     public function test_duplicate_itinerary_day_is_rejected(): void
     {
-        $package = Package::factory()->create();
+        $package = Destination::factory()->create();
         Itinerary::factory()->for($package)->create(['day_number' => 1]);
 
         $this->expectException(QueryException::class);
@@ -73,7 +73,7 @@ class SchemaConstraintsTest extends TestCase
 
     public function test_money_is_stored_as_exact_decimals(): void
     {
-        $package = Package::factory()->create(['base_price' => 1234.5]);
+        $package = Destination::factory()->create(['base_price' => 1234.5]);
 
         $this->assertSame('1234.50', $package->fresh()->base_price);
     }

@@ -2,4 +2,4 @@
 
 namespace App\Policies;
 
-class ActivityPolicy extends PackageChildPolicy {}
+class ActivityPolicy extends DestinationChildPolicy {}

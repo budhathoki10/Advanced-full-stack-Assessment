@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Package;
+use App\Models\Destination;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,9 +17,8 @@ class HomeController extends Controller
     {
         $search = trim((string) $request->string('q'));
 
-        $packages = Package::published()
+        $destinations = Destination::published()
             ->with([
-                'destination:id,name,country,latitude,longitude',
                 'agency:id,name',
                 'departures' => fn ($q) => $q->upcoming()->orderBy('departs_on'),
             ])
@@ -29,12 +28,13 @@ class HomeController extends Controller
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn (Builder $q) => $q
                     ->where('title', 'like', $like)
-                    ->orWhereHas('destination', fn (Builder $d) => $d->where('name', 'like', $like)->orWhere('country', 'like', $like)));
+                    ->orWhere('name', 'like', $like)
+                    ->orWhere('country', 'like', $like));
             })
             ->latest()
             ->paginate(9)
             ->withQueryString();
 
-        return view('home', ['packages' => $packages, 'search' => $search]);
+        return view('home', ['destinations' => $destinations, 'search' => $search]);
     }
 }

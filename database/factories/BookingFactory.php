@@ -20,7 +20,7 @@ class BookingFactory extends Factory
             'travellers' => fake()->numberBetween(1, 4),
             'status' => BookingStatus::Pending,
             'payment_status' => PaymentStatus::Unpaid,
-            'unit_price' => fn (array $a) => Departure::find($a['departure_id'])->package->base_price,
+            'unit_price' => fn (array $a) => Departure::find($a['departure_id'])->destination->base_price,
             'activities_total' => 0,
             'total_price' => fn (array $a) => round($a['unit_price'] * $a['travellers'] + $a['activities_total'], 2),
             'amount_paid' => 0,

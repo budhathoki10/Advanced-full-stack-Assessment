@@ -15,6 +15,9 @@ class DestinationUpdateTest extends TestCase
     private function changes(array $overrides = []): array
     {
         return array_replace([
+            'title' => 'Pokhara Tour',
+            'base_price' => '15000',
+            'duration_days' => 3,
             'name' => 'Pokhara Lakeside',
             'country' => 'Nepal',
             'description' => 'Updated description.',

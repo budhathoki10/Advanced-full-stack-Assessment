@@ -14,8 +14,8 @@ class Itinerary extends Model
     /** @use HasFactory<ItineraryFactory> */
     use HasFactory;
 
-    public function package(): BelongsTo
+    public function destination(): BelongsTo
     {
-        return $this->belongsTo(Package::class);
+        return $this->belongsTo(Destination::class);
     }
 }

@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Departure;
-use App\Models\Package;
+use App\Models\Destination;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
@@ -15,10 +15,10 @@ class DepartureFactory extends Factory
         $departs = Carbon::instance(fake()->dateTimeBetween('+2 weeks', '+6 months'))->startOfDay();
 
         return [
-            'package_id' => Package::factory(),
+            'destination_id' => Destination::factory(),
             'departs_on' => $departs,
             'returns_on' => fn (array $attrs) => Carbon::parse($attrs['departs_on'])
-                ->addDays(Package::find($attrs['package_id'])->duration_days - 1),
+                ->addDays(Destination::find($attrs['destination_id'])->duration_days - 1),
             'capacity' => fake()->numberBetween(8, 20),
             'seats_taken' => 0,
         ];

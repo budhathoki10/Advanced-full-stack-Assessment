@@ -8,7 +8,6 @@ use App\Models\Activity;
 use App\Models\Booking;
 use App\Models\Departure;
 use App\Models\Destination;
-use App\Models\Package;
 use App\Models\Review;
 use App\Models\TravelAgency;
 use App\Models\User;
@@ -26,14 +25,14 @@ class DemoDataSeeder extends Seeder
             $agencies = $this->seedAgencies();
             $customers = $this->seedCustomers();
 
-            $packages = collect();
+            $destinations = collect();
             foreach ($this->catalogue() as $agencyKey => $items) {
                 foreach ($items as $item) {
-                    $packages->push($this->seedPackage($agencies[$agencyKey], $item));
+                    $destinations->push($this->seedDestination($agencies[$agencyKey], $item));
                 }
             }
 
-            $this->seedBookings($packages, $customers);
+            $this->seedBookings($destinations, $customers);
         });
     }
 
@@ -79,22 +78,19 @@ class DemoDataSeeder extends Seeder
         return $named->concat(User::factory()->customer()->count(5)->create());
     }
 
-    private function seedPackage(TravelAgency $agency, array $item): Package
+    private function seedDestination(TravelAgency $agency, array $item): Destination
     {
-        $destination = Destination::factory()->for($agency, 'agency')->create($item['destination']);
-
-        $package = Package::factory()->create([
+        $destination = Destination::factory()->published()->create([
             'travel_agency_id' => $agency->id,
-            'destination_id' => $destination->id,
             'title' => $item['title'],
             'summary' => $item['summary'],
             'description' => $item['summary'].' Includes guides, transfers and accommodation as described in the daily itinerary.',
             'base_price' => $item['price'],
             'duration_days' => count($item['days']),
-        ]);
+        ] + $item['destination']);
 
         foreach ($item['days'] as $i => $title) {
-            $package->itineraries()->create([
+            $destination->itineraries()->create([
                 'day_number' => $i + 1,
                 'title' => $title,
                 'description' => "Day ".($i + 1).": {$title}. Meals and local transport are arranged by your guide.",
@@ -102,48 +98,48 @@ class DemoDataSeeder extends Seeder
         }
 
         foreach ($item['activities'] as [$name, $price]) {
-            Activity::factory()->for($package)->create(['name' => $name, 'price' => $price]);
+            Activity::factory()->for($destination)->create(['name' => $name, 'price' => $price]);
         }
 
         // Two upcoming departures and one past departure (used by completed bookings and reviews).
         foreach ([30, 75] as $offset) {
-            Departure::factory()->for($package)->create([
+            Departure::factory()->for($destination)->create([
                 'departs_on' => today()->addDays($offset),
-                'returns_on' => today()->addDays($offset + $package->duration_days - 1),
+                'returns_on' => today()->addDays($offset + $destination->duration_days - 1),
                 'capacity' => $item['capacity'],
             ]);
         }
-        Departure::factory()->for($package)->create([
+        Departure::factory()->for($destination)->create([
             'departs_on' => today()->subDays(60),
-            'returns_on' => today()->subDays(60 - $package->duration_days + 1),
+            'returns_on' => today()->subDays(60 - $destination->duration_days + 1),
             'capacity' => $item['capacity'],
         ]);
 
-        return $package->load('departures', 'activities');
+        return $destination->load('departures', 'activities');
     }
 
-    private function seedBookings($packages, $customers): void
+    private function seedBookings($destinations, $customers): void
     {
         $customers = $customers->values();
 
-        foreach ($packages as $n => $package) {
+        foreach ($destinations as $n => $destination) {
             [$past, $soon, $later] = [
-                $package->departures->firstWhere(fn ($d) => $d->departs_on->isPast()),
-                $package->departures->sortBy('departs_on')->first(fn ($d) => $d->departs_on->isFuture()),
-                $package->departures->sortByDesc('departs_on')->first(),
+                $destination->departures->firstWhere(fn ($d) => $d->departs_on->isPast()),
+                $destination->departures->sortBy('departs_on')->first(fn ($d) => $d->departs_on->isFuture()),
+                $destination->departures->sortByDesc('departs_on')->first(),
             ];
 
             // Completed + reviewed trip.
-            $done = $this->book($past, $customers[$n % $customers->count()], 2, $package->activities->take(1), BookingStatus::Completed);
+            $done = $this->book($past, $customers[$n % $customers->count()], 2, $destination->activities->take(1), BookingStatus::Completed);
             Review::factory()->create([
                 'booking_id' => $done->id,
-                'package_id' => $package->id,
+                'destination_id' => $destination->id,
                 'customer_id' => $done->customer_id,
                 'rating' => 4 + ($n % 2),
             ]);
 
             // Upcoming confirmed and pending bookings.
-            $this->book($soon, $customers[($n + 1) % $customers->count()], 3, $package->activities->take(2), BookingStatus::Confirmed);
+            $this->book($soon, $customers[($n + 1) % $customers->count()], 3, $destination->activities->take(2), BookingStatus::Confirmed);
             $this->book($later, $customers[($n + 2) % $customers->count()], 1, collect(), BookingStatus::Pending);
         }
     }
@@ -151,7 +147,7 @@ class DemoDataSeeder extends Seeder
     /** Create a booking with snapshot prices computed the same way the pricing service will. */
     private function book(Departure $departure, User $customer, int $travellers, $activities, BookingStatus $status): Booking
     {
-        $unit = $departure->package->base_price;
+        $unit = $departure->destination->base_price;
         $lines = $activities->mapWithKeys(fn (Activity $a) => [$a->id => [
             'quantity' => $travellers,
             'unit_price' => $a->price,
