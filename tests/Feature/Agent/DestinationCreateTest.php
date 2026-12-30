@@ -36,7 +36,7 @@ class DestinationCreateTest extends TestCase
 
         $this->post(route('agent.destinations.store'), $this->details() + [
             'travel_agency_id' => $otherAgency->id,
-        ])->assertRedirect(route('agent.destinations.create'));
+        ])->assertRedirect(route('agent.destinations.index'));
 
         $destination = Destination::sole();
         $this->assertSame($agency->id, $destination->travel_agency_id);

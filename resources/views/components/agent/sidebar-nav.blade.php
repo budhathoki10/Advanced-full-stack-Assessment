@@ -10,7 +10,7 @@
         ['Dashboard', 'agent.dashboard', 'agent.dashboard', 'dashboard', null],
         ['Bookings', 'agent.bookings.index', 'agent.bookings.*', 'ticket', $pendingCount ?? null],
         ['Packages', 'agent.packages.index', 'agent.packages.*', 'package', null],
-        ['Add destination', 'agent.destinations.create', 'agent.destinations.*', 'map-pin', null],
+        ['Destinations', 'agent.destinations.index', 'agent.destinations.*', 'map-pin', null],
         ['Reviews', 'agent.reviews.index', 'agent.reviews.*', 'star', null],
         ['Agency profile', 'agent.agency.edit', 'agent.agency.*', 'building', null],
     ])->filter(fn ($item) => Route::has($item[1]));
