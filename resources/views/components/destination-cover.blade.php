@@ -3,7 +3,7 @@
 
 <div {{ $attributes->class(['relative overflow-hidden']) }}>
     @if ($destination->image_path)
-        <img src="{{ Storage::url($destination->image_path) }}" alt="" loading="lazy" decoding="async" width="720" height="432" class="size-full object-cover">
+        <img src="{{ Storage::disk('public')->url($destination->image_path) }}" alt="" loading="lazy" decoding="async" width="720" height="432" class="size-full object-cover">
     @else
         @php $art = App\View\ContourArt::make($destination?->name ?? $destination->title); @endphp
         <svg viewBox="0 0 720 432" preserveAspectRatio="xMidYMid slice" class="size-full" aria-hidden="true" style="background: {{ $art['background'] }}">

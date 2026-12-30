@@ -7,6 +7,20 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## TripDesk destination images
+
+Destinations support one optional JPEG, PNG or WebP cover image, up to 2 MB, through the create and edit forms.
+
+Uploaded files are stored on Laravel's `public` disk in `storage/app/public/destinations`. The database stores only the generated relative path in `destinations.image_path`.
+
+After setting up the app on a machine or server, expose public uploads with:
+
+```bash
+php artisan storage:link
+```
+
+Set `APP_URL` to the application's URL and keep the uploads directory persistent across deployments. Replacement removes the old file after a successful save; deleting an unbooked destination also removes its cover image.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
